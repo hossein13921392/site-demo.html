@@ -1,0 +1,519 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>دمو فروشگاه و پنل — گیمینگ + مینیمال</title>
+<style>
+:root{
+  --bg:#0b0f14; --card:#0f1720; --muted:#b8c7d6; --accent:#00e0ff; --accent2:#7b61ff;
+  --glass: rgba(255,255,255,0.03);
+}
+*{box-sizing:border-box;font-family: Vazirmatn, Tahoma, sans-serif}
+html,body{height:100%;margin:0;background:linear-gradient(180deg,#05060a,#071226);color:#e6eef8}
+.container{max-width:1150px;margin:24px auto;padding:18px;display:grid;grid-template-columns:1fr 360px;gap:18px}
+.header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:56px;height:56px;border-radius:12px;background:linear-gradient(135deg,var(--accent2),var(--accent));display:flex;align-items:center;justify-content:center;font-weight:800;color:#021}
+.title{font-size:20px}
+.controls{display:flex;gap:8px;align-items:center}
+.btn{background:linear-gradient(90deg,var(--accent),var(--accent2));border:none;padding:10px 12px;border-radius:10px;cursor:pointer;font-weight:700;color:#021}
+.toggleTheme{background:transparent;border:1px solid rgba(255,255,255,0.06);padding:8px;border-radius:10px;color:var(--muted);cursor:pointer}
+
+.panel{background:linear-gradient(180deg,rgba(255,255,255,0.02),transparent);border-radius:12px;padding:14px;border:1px solid rgba(255,255,255,0.03);box-shadow:0 10px 30px rgba(0,0,0,0.6)}
+.hero{grid-column:1 / span 2;display:flex;gap:14px;align-items:center;padding:18px;border-radius:12px;background:linear-gradient(90deg,rgba(255,255,255,0.02),transparent)}
+.hero-left{flex:1}
+.hero-right{width:360px}
+
+.products{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.card{background:rgba(255,255,255,0.02);border-radius:10px;padding:12px;display:flex;gap:12px;align-items:center}
+.thumb{width:84px;height:84px;border-radius:8px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-weight:800;color:#021}
+.pinfo{flex:1}
+.small{color:var(--muted);font-size:13px}
+.price{font-weight:800;margin-top:6px}
+
+.sidebar-section{margin-bottom:12px}
+.input{width:100%;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:rgba(255,255,255,0.01);color:inherit}
+.cart-list{display:flex;flex-direction:column;gap:8px}
+.cart-item{display:flex;justify-content:space-between;align-items:center;padding:8px;border-radius:8px;background:rgba(0,0,0,0.12)}
+
+.footer{grid-column:1 / span 2;text-align:center;color:rgba(255,255,255,0.5);margin-top:16px;padding-bottom:18px}
+
+/* modal */
+.modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,0.6);z-index:80}
+.modal .box{width:100%;max-width:720px;background:linear-gradient(180deg,#061221,#091a2b);padding:18px;border-radius:12px;border:1px solid rgba(255,255,255,0.03)}
+.form-row{display:flex;gap:8px}
+.col{flex:1}
+
+/* small responsive */
+@media (max-width:980px){
+  .container{grid-template-columns:1fr; padding:12px}
+  .hero{flex-direction:column}
+  .hero-right{width:100%}
+  .products{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<div class="container" id="app">
+  <div class="header" style="grid-column:1 / span 2">
+    <div class="brand">
+      <div class="logo">KS</div>
+      <div>
+        <div class="title">کالاف استور ـ دموی چندمنظوره</div>
+        <div class="small">گیمینگ + مینیمال — نسخهٔ لوکال و ایمن</div>
+      </div>
+    </div>
+    <div class="controls">
+      <div class="small" id="userGreeting">خوش آمدی، مهمان</div>
+      <button class="toggleTheme" id="themeToggle">تغییر تم</button>
+      <button class="btn" id="openAuth">ورود / ثبت‌نام</button>
+      <button class="btn" id="openCart">سبد (<span id="cartCount">0</span>)</button>
+    </div>
+  </div>
+
+  <!-- HERO -->
+  <div class="hero panel">
+    <div class="hero-left">
+      <h2 style="margin:6px 0">فروشگاه آیتم‌های کالاف — دموی واقعی</h2>
+      <p class="small">فروشگاه نمونه با پیاده‌سازی پنل کاربر، تیکت، و پنل مدیریت — همه چیز محلی و ایمن.</p>
+
+      <div style="margin-top:12px" class="panel">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div><strong>ویژگی‌ها</strong></div>
+          <div class="small">نشان داده شده برای نمونه</div>
+        </div>
+        <ul class="small" style="margin:8px 0 0 16px;line-height:1.6">
+          <li>سبد خرید و پرداخت شبیه‌سازی‌شده</li>
+          <li>ثبت تیکت پشتیبانی و پنل مدیریت</li>
+          <li>ثبت‌نام/ورود و پنل کاربر</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="hero-right">
+      <div class="panel">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div><strong>وضعیت سرویس</strong></div>
+          <div class="small" id="statusBadge">آماده</div>
+        </div>
+        <div class="small" style="margin-top:8px">صف درخواست‌ها: <strong id="queueCount">—</strong></div>
+        <div style="margin-top:12px">
+          <button class="btn" id="openSupport">ارسال تیکت</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- محصولات -->
+  <div class="panel">
+    <h3 style="margin-top:0">محصولات</h3>
+    <div class="products" id="products"></div>
+  </div>
+
+  <!-- سایدبار -->
+  <div>
+    <div class="panel sidebar-section">
+      <h4 style="margin:6px 0">سبد خرید</h4>
+      <div class="cart-list" id="cartList"></div>
+      <div style="display:flex;gap:8px;margin-top:10px">
+        <input class="input" id="coupon" placeholder="کد تخفیف (دمو)">
+        <button class="btn" id="applyCoupon">اعمال</button>
+      </div>
+      <div style="margin-top:10px;display:flex;justify-content:space-between;align-items:center">
+        <div class="small">مجموع:</div>
+        <div id="cartTotal" style="font-weight:800">0 تومان</div>
+      </div>
+      <div style="margin-top:10px">
+        <button class="btn" id="checkout">پرداخت دموی</button>
+      </div>
+    </div>
+
+    <div class="panel sidebar-section">
+      <h4 style="margin-top:0">پنل سریع</h4>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <button class="toggleTheme" id="goProfile">پنل کاربر</button>
+        <button class="toggleTheme" id="goAdmin">پنل مدیریت</button>
+        <button class="toggleTheme" id="logoutBtn">خروج</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer panel">
+    نسخهٔ دموی لوکال — برای تولید واقعی نیاز به بک‌اند و هاست داری. برای شخصی‌سازی، رنگ و لوگو بگو تا ویرایش کنم.
+  </div>
+</div>
+
+<!-- modals -->
+<div class="modal" id="authModal">
+  <div class="box">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <div style="font-weight:800">ورود / ثبت‌نام</div>
+      <div style="opacity:0.8;cursor:pointer" id="closeAuth">✕</div>
+    </div>
+    <div style="margin-top:12px">
+      <div style="display:flex;gap:8px">
+        <button class="btn" id="showLogin">ورود</button>
+        <button class="btn" id="showRegister">ثبت‌نام</button>
+      </div>
+
+      <div id="authArea" style="margin-top:12px">
+        <!-- dynamic -->
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="cartModal">
+  <div class="box">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <div style="font-weight:800">سبد خرید</div>
+      <div style="opacity:0.8;cursor:pointer" id="closeCart">✕</div>
+    </div>
+    <div style="margin-top:12px">
+      <div id="cartModalList"></div>
+      <div style="margin-top:12px;display:flex;justify-content:space-between;align-items:center">
+        <div class="small">مجموع:</div>
+        <div id="cartModalTotal" style="font-weight:800">0 تومان</div>
+      </div>
+      <div style="margin-top:12px"><button class="btn" id="modalCheckout">پرداخت دموی</button></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="supportModal">
+  <div class="box">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <div style="font-weight:800">ارسال تیکت پشتیبانی</div>
+      <div style="opacity:0.8;cursor:pointer" id="closeSupport">✕</div>
+    </div>
+    <div style="margin-top:12px">
+      <input class="input" id="ticketTitle" placeholder="عنوان">
+      <textarea id="ticketBody" class="input" style="height:120px;margin-top:8px" placeholder="شرح مشکل یا درخواست"></textarea>
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <button class="btn" id="sendTicket">ارسال تیکت</button>
+        <button class="toggleTheme" id="openMyTickets">تیکت‌های من</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="profileModal">
+  <div class="box">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <div style="font-weight:800">پنل کاربر</div>
+      <div style="opacity:0.8;cursor:pointer" id="closeProfile">✕</div>
+    </div>
+    <div style="margin-top:12px">
+      <div id="profileArea"></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="adminModal">
+  <div class="box">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <div style="font-weight:800">پنل مدیریت (دمو)</div>
+      <div style="opacity:0.8;cursor:pointer" id="closeAdmin">✕</div>
+    </div>
+    <div style="margin-top:12px">
+      <div id="adminArea"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ========== داده‌های اولیه (نمونه) ========== */
+const sampleProducts = [
+  {id:1,title:'کارت رایج کالاف — بستهٔ کوچک',desc:'۵۰۰ امتیاز',price:150000},
+  {id:2,title:'کارت نقره‌ای — بستهٔ متوسط',desc:'۱۵۰۰ امتیاز',price:350000},
+  {id:3,title:'اسکین ویژه (دمو)',desc:'ویژه',price:550000},
+  {id:4,title:'جعبهٔ شانس',desc:'یک شانس ویژه',price:90000},
+];
+
+/* ========== وضعیت برنامه در localStorage ========== */
+const storage = {
+  users: JSON.parse(localStorage.getItem('demo_users')||'[]'),
+  orders: JSON.parse(localStorage.getItem('demo_orders')||'[]'),
+  tickets: JSON.parse(localStorage.getItem('demo_tickets')||'[]'),
+  cart: JSON.parse(localStorage.getItem('demo_cart')||'[]'),
+  theme: localStorage.getItem('demo_theme') || 'gaming'
+};
+
+/* Helper */
+const el = id=>document.getElementById(id);
+function saveAll(){ localStorage.setItem('demo_users',JSON.stringify(storage.users)); localStorage.setItem('demo_orders',JSON.stringify(storage.orders)); localStorage.setItem('demo_tickets',JSON.stringify(storage.tickets)); localStorage.setItem('demo_cart',JSON.stringify(storage.cart)); localStorage.setItem('demo_theme',storage.theme); }
+
+/* تم */
+function applyTheme(){
+  if(storage.theme==='minimal'){
+    document.documentElement.style.setProperty('--bg','#f6f8fb');
+    document.documentElement.style.setProperty('--card','#ffffff');
+    document.documentElement.style.setProperty('--muted','#5b6b78');
+    document.documentElement.style.setProperty('--accent','#0077ff');
+    document.documentElement.style.setProperty('--accent2','#00bfae');
+    document.body.style.color='#071025';
+    document.body.style.background='linear-gradient(180deg,#f1f6fb,#e9eef6)';
+  } else {
+    document.documentElement.style.setProperty('--bg','#0b0f14');
+    document.documentElement.style.setProperty('--card','#0f1720');
+    document.documentElement.style.setProperty('--muted','#b8c7d6');
+    document.documentElement.style.setProperty('--accent','#00e0ff');
+    document.documentElement.style.setProperty('--accent2','#7b61ff');
+    document.body.style.color='#e6eef8';
+    document.body.style.background='linear-gradient(180deg,#05060a,#071226)';
+  }
+}
+applyTheme();
+
+/* ========== رندر محصولات ========== */
+function renderProducts(){
+  const wrap = el('products'); wrap.innerHTML='';
+  sampleProducts.forEach(p=>{
+    const div = document.createElement('div'); div.className='card';
+    div.innerHTML = `<div class="thumb">${p.id}</div>
+      <div class="pinfo">
+        <div style="font-weight:800">${p.title}</div>
+        <div class="small">${p.desc}</div>
+        <div class="price">${p.price.toLocaleString()} تومان</div>
+      </div>
+      <div>
+        <button class="btn" onclick="addToCart(${p.id})">افزودن</button>
+      </div>`;
+    wrap.appendChild(div);
+  });
+}
+
+/* ========== کارت ========== */
+function updateCartUI(){
+  el('cartCount').textContent = storage.cart.reduce((s,i)=>s+i.qty,0);
+  el('cartList').innerHTML = '';
+  storage.cart.forEach(item=>{
+    const d = document.createElement('div'); d.className='cart-item';
+    d.innerHTML = `<div>${item.title} × ${item.qty}</div>
+                   <div><button onclick="removeFromCart(${item.id})" class="toggleTheme">حذف</button></div>`;
+    el('cartList').appendChild(d);
+  });
+  const total = storage.cart.reduce((s,i)=>s + i.qty * i.price,0);
+  el('cartTotal').textContent = total.toLocaleString() + ' تومان';
+  saveAll();
+}
+function addToCart(id){
+  const p = sampleProducts.find(x=>x.id===id); if(!p) return;
+  const found = storage.cart.find(x=>x.id===id);
+  if(found) found.qty++;
+  else storage.cart.push({id:p.id,title:p.title,price:p.price,qty:1});
+  updateCartUI();
+  alert('به سبد اضافه شد (دمو)');
+}
+function removeFromCart(id){
+  storage.cart = storage.cart.filter(x=>x.id!==id);
+  updateCartUI();
+}
+/* checkout (دمو) */
+function checkoutProcess(callback){
+  const total = storage.cart.reduce((s,i)=>s + i.qty * i.price,0);
+  if(total===0){ alert('سبد خالی است'); return; }
+  // نیاز به کاربر لاگین؟
+  const current = getCurrentUser();
+  if(!current){ alert('لطفاً وارد شوید.'); openAuth(); return; }
+  // ایجاد سفارش دمویی
+  const order = {id:Date.now(),user:current.email,items:storage.cart,total,status:'پرداخت‌شده (دمو)',created:new Date().toISOString()};
+  storage.orders.push(order); storage.cart = []; saveAll(); updateCartUI();
+  alert('پرداخت شبیه‌سازی شد — سفارش ثبت شد (دمو).');
+  if(callback) callback(order);
+}
+
+/* ========== auth (ساده و دمویی، هشدار: فقط برای لوکال) ========== */
+function getCurrentUser(){ return JSON.parse(localStorage.getItem('demo_current')||'null'); }
+function setCurrentUser(u){ localStorage.setItem('demo_current', JSON.stringify(u)); updateUserGreeting(); }
+function logout(){ localStorage.removeItem('demo_current'); updateUserGreeting(); alert('خروج انجام شد'); }
+function updateUserGreeting(){
+  const u = getCurrentUser(); el('userGreeting').textContent = u ? `سلام، ${u.name || u.email}` : 'خوش آمدی، مهمان';
+}
+
+/* render auth area */
+function openAuth(){
+  el('authModal').style.display='flex'; showLogin();
+}
+function showLogin(){
+  el('authArea').innerHTML = `
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <input id="loginEmail" class="input" placeholder="ایمیل">
+      <div style="display:flex;gap:8px">
+        <input id="loginPass" class="input col" placeholder="رمز">
+        <button class="btn" onclick="demoLogin()">ورود</button>
+      </div>
+      <div class="small">برای ورود ادمین: ایمیل admin و رمز admin123</div>
+    </div>
+  `;
+}
+function showRegister(){
+  el('authArea').innerHTML = `
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <input id="regName" class="input" placeholder="نام نمایشی">
+      <input id="regEmail" class="input" placeholder="ایمیل">
+      <input id="regPass" class="input" placeholder="رمز">
+      <div style="display:flex;gap:8px"><button class="btn" onclick="demoRegister()">ثبت‌نام</button></div>
+    </div>
+  `;
+}
+function demoRegister(){
+  const name = el('regName').value.trim(), email = el('regEmail').value.trim(), pass = el('regPass').value;
+  if(!email||!pass){ alert('همه فیلدها را پر کنید'); return; }
+  if(storage.users.find(u=>u.email===email)){ alert('ایمیل تکراری'); return; }
+  storage.users.push({id:Date.now(),name, email, pass});
+  saveAll();
+  setCurrentUser({name,email}); el('authModal').style.display='none';
+  alert('ثبت‌نام شد (دمو)');
+}
+function demoLogin(){
+  const email = el('loginEmail').value.trim(), pass = el('loginPass').value;
+  // admin shortcut
+  if(email==='admin' && pass==='admin123'){
+    setCurrentUser({name:'مدیر (دمو)',email:'admin',admin:true});
+    el('authModal').style.display='none'; alert('ورود ادمین');
+    return;
+  }
+  const u = storage.users.find(x=>x.email===email && x.pass===pass);
+  if(!u){ alert('کاربر یافت نشد'); return; }
+  setCurrentUser({name:u.name,email:u.email}); el('authModal').style.display='none';
+  alert('ورود موفق (دمو)');
+}
+
+/* support tickets */
+function openSupport(){
+  el('supportModal').style.display='flex';
+}
+function sendTicket(){
+  const title = el('ticketTitle').value.trim(), body = el('ticketBody').value.trim();
+  const u = getCurrentUser(); if(!u){ alert('برای ارسال تیکت لطفا وارد شوید'); openAuth(); return; }
+  if(!title||!body){ alert('عنوان و شرح را وارد کنید'); return; }
+  const ticket = {id:Date.now(),user:u.email,title,body,status:'جدید',created:new Date().toISOString()};
+  storage.tickets.push(ticket); saveAll();
+  alert('تیکت ارسال شد (دمو)'); el('supportModal').style.display='none';
+}
+
+/* profile */
+function openProfile(){
+  const u = getCurrentUser(); if(!u){ alert('لطفاً وارد شوید'); openAuth(); return; }
+  el('profileModal').style.display='flex';
+  renderProfile();
+}
+function renderProfile(){
+  const u = getCurrentUser(); const area = el('profileArea'); area.innerHTML='';
+  area.innerHTML = `<div><strong>کاربر:</strong> ${u.email}</div><div class="small" style="margin-top:8px">نام: ${u.name||'—'}</div>`;
+  // orders
+  const myOrders = storage.orders.filter(o=>o.user===u.email);
+  area.innerHTML += `<div style="margin-top:12px"><strong>سفارش‌ها (${myOrders.length})</strong></div>`;
+  myOrders.forEach(o=>{
+    area.innerHTML += `<div class="small" style="margin-top:6px">#${o.id} — ${o.total.toLocaleString()} — ${o.status}</div>`;
+  });
+  // tickets
+  const myTickets = storage.tickets.filter(t=>t.user===u.email);
+  area.innerHTML += `<div style="margin-top:12px"><strong>تیکت‌ها (${myTickets.length})</strong></div>`;
+  myTickets.forEach(t=>{
+    area.innerHTML += `<div class="small" style="margin-top:6px">#${t.id} — ${t.title} — ${t.status}</div>`;
+  });
+}
+
+/* admin */
+function openAdmin(){
+  const u = getCurrentUser();
+  if(!u || !u.admin){ alert('ورود مدیر لازم است (admin/admin123)'); openAuth(); return; }
+  el('adminModal').style.display='flex';
+  renderAdmin();
+}
+function renderAdmin(){
+  const area = el('adminArea'); area.innerHTML='';
+  area.innerHTML += `<div><strong>سفارش‌ها (${storage.orders.length})</strong></div>`;
+  storage.orders.forEach(o=>{
+    area.innerHTML += `<div class="small" style="margin-top:6px">#${o.id} — ${o.user} — ${o.total.toLocaleString()} — ${o.status}</div>`;
+  });
+  area.innerHTML += `<div style="margin-top:12px"><strong>تیکت‌ها (${storage.tickets.length})</strong></div>`;
+  storage.tickets.forEach(t=>{
+    area.innerHTML += `<div style="margin-top:8px;padding:8px;background:rgba(255,255,255,0.02);border-radius:8px">
+      <div style="font-weight:700">${t.title} — ${t.user}</div>
+      <div class="small">${t.body}</div>
+      <div class="small" style="margin-top:6px">وضعیت: ${t.status} — <button class="toggleTheme" onclick="setTicketStatus(${t.id})">تغییر وضعیت</button></div>
+    </div>`;
+  });
+}
+function setTicketStatus(id){
+  const t = storage.tickets.find(x=>x.id===id); if(!t) return;
+  t.status = t.status==='جدید' ? 'در حال بررسی' : t.status==='در حال بررسی' ? 'پاسخ داده شد' : 'بسته شده';
+  saveAll(); renderAdmin(); alert('وضعیت تغییر کرد (دمو)');
+}
+
+/* event bindings */
+el('openAuth').addEventListener('click', openAuth);
+el('closeAuth').addEventListener('click', ()=>el('authModal').style.display='none');
+el('showLogin').addEventListener('click', showLogin);
+el('showRegister').addEventListener('click', showRegister);
+
+el('openCart').addEventListener('click', ()=>el('cartModal').style.display='flex');
+el('closeCart').addEventListener('click', ()=>el('cartModal').style.display='none');
+el('openSupport').addEventListener('click', openSupport);
+el('closeSupport').addEventListener('click', ()=>el('supportModal').style.display='none');
+el('applyCoupon').addEventListener('click', ()=>{ alert('کد اعمال شد (شبیه‌سازی)'); });
+el('checkout').addEventListener('click', ()=> checkoutProcess());
+el('modalCheckout').addEventListener('click', ()=>{ el('cartModal').style.display='none'; checkoutProcess(); });
+
+el('sendTicket').addEventListener('click', sendTicket);
+el('openMyTickets').addEventListener('click', ()=>{ el('supportModal').style.display='none'; openProfile(); });
+
+el('goProfile').addEventListener('click', openProfile);
+el('closeProfile').addEventListener('click', ()=>el('profileModal').style.display='none');
+
+el('goAdmin').addEventListener('click', openAdmin);
+el('closeAdmin').addEventListener('click', ()=>el('adminModal').style.display='none');
+
+el('logoutBtn').addEventListener('click', ()=>{ logout(); });
+
+el('themeToggle').addEventListener('click', ()=>{ storage.theme = storage.theme==='gaming' ? 'minimal' : 'gaming'; applyTheme(); saveAll(); });
+
+el('openCart').addEventListener('click', ()=>{
+  renderCartModal();
+});
+
+/* render cart modal */
+function renderCartModal(){
+  el('cartModalList').innerHTML = '';
+  storage.cart.forEach(i=>{
+    el('cartModalList').innerHTML += `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px;border-radius:8px;background:rgba(255,255,255,0.02);margin-bottom:6px">
+      <div>${i.title} × ${i.qty}</div>
+      <div class="small">${(i.price*i.qty).toLocaleString()} تومان</div>
+    </div>`;
+  });
+  const total = storage.cart.reduce((s,i)=>s+i.qty*i.price,0);
+  el('cartModalTotal').textContent = total.toLocaleString() + ' تومان';
+}
+
+/* other binds */
+el('closeAuth').addEventListener('click', ()=>el('authModal').style.display='none');
+el('closeCart').addEventListener('click', ()=>el('cartModal').style.display='none');
+
+/* init */
+renderProducts();
+updateCartUI();
+updateUserGreeting();
+applyTheme();
+
+/* small UX: prevent enter submitting forms */
+window.addEventListener('keydown', e=>{ if(e.key==='Enter') e.preventDefault(); });
+
+/* Expose some functions to global for inline onclick */
+window.addToCart = addToCart;
+window.removeFromCart = removeFromCart;
+window.showLogin = showLogin;
+window.showRegister = showRegister;
+window.openAuth = openAuth;
+window.openSupport = openSupport;
+window.openProfile = openProfile;
+window.openAdmin = openAdmin;
+window.setTicketStatus = setTicketStatus;
+window.checkoutProcess = checkoutProcess;
+</script>
+</body>
+</html>
