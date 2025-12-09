@@ -1,0 +1,174 @@
+// ===== Backend: server.js =====
+const express = require('express');
+const bodyParser = require('body-parser');
+const cors = require('cors');
+const bcrypt = require('bcrypt');
+const jwt = require('jsonwebtoken');
+require('dotenv').config();
+
+const app = express();
+app.use(cors());
+app.use(bodyParser.json());
+
+// Sample data
+let users = [{id:1, username:'admin', password_hash:'$2b$10$C1M3J7t2SXQDxTqLZ0j77Orl9p7Rz6sFZb0uefXehyPzZZyGJS/vK', role:'admin'}]; // password: 123456
+let products = [
+  {id:1,title:'CP 80', price:70000, cp_amount:80},
+  {id:2,title:'CP 420', price:350000, cp_amount:420},
+  {id:3,title:'CP 560', price:470000, cp_amount:560}
+];
+let orders = [];
+
+// Admin login
+app.post('/api/admin/login', async (req,res)=>{
+  const {username,password} = req.body;
+  const user = users.find(u=>u.username===username && u.role==='admin');
+  if(!user) return res.status(401).json({error:'کاربر یافت نشد'});
+  const match = await bcrypt.compare(password,user.password_hash);
+  if(!match) return res.status(401).json({error:'رمز اشتباه'});
+  const token = jwt.sign({id:user.id,role:user.role},process.env.JWT_SECRET,{expiresIn:'2h'});
+  res.json({token});
+});
+
+// Add product
+app.post('/api/admin/product/add', (req,res)=>{
+  const {title, price, cp_amount} = req.body;
+  const newProduct = {id:products.length+1,title,price,cp_amount};
+  products.push(newProduct);
+  res.json({ok:true, product:newProduct});
+});
+
+// Get products
+app.get('/api/products', (req,res)=>{ res.json(products); });
+
+// Create order
+app.post('/api/order', (req,res)=>{
+  const {user_id, product_id, uid, region} = req.body;
+  const order = {id:orders.length+1, user_id, product_id, uid, region, status:'pending'};
+  orders.push(order);
+  res.json({ok:true, order});
+});
+
+// Get orders
+app.get('/api/admin/orders', (req,res)=>{ res.json(orders); });
+
+const PORT = process.env.PORT || 4000;
+app.listen(PORT,()=>console.log('Backend running on port',PORT));
+
+
+// ===== Frontend: pages/index.js =====
+import { useEffect, useState } from 'react';
+export default function Home(){
+  const [products,setProducts] = useState([]);
+  useEffect(()=>{
+    fetch('http://localhost:4000/api/products')
+      .then(res=>res.json())
+      .then(data=>setProducts(data));
+  },[]);
+
+  return (
+    <div className="p-6">
+      <h1 className="text-2xl font-bold mb-4">COD MASTER</h1>
+      <div className="grid grid-cols-2 gap-4">
+        {products.map(p=> (
+          <div key={p.id} className="border p-4 rounded">
+            <h2>{p.title}</h2>
+            <p>{p.cp_amount} CP</p>
+            <p>قیمت: {p.price} تومان</p>
+            <a href="/buy" className="bg-blue-500 text-white px-3 py-1 rounded mt-2 inline-block">خرید</a>
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+// ===== Frontend: pages/buy.js =====
+import { useState } from 'react';
+export default function Buy(){
+  const [uid,setUid]=useState('');
+  const [region,setRegion]=useState('');
+  const [productId,setProductId]=useState(1);
+
+  const handleSubmit=async(e)=>{
+    e.preventDefault();
+    const res = await fetch('http://localhost:4000/api/order',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({user_id:1, product_id:productId, uid, region})
+    });
+    const data = await res.json();
+    alert('سفارش ثبت شد: '+JSON.stringify(data.order));
+  }
+
+  return (
+    <form className="p-6" onSubmit={handleSubmit}>
+      <h2 className="text-xl font-bold mb-4">ثبت سفارش CP</h2>
+      <input placeholder="UID" value={uid} onChange={e=>setUid(e.target.value)} className="border p-2 mb-2 block w-full"/>
+      <input placeholder="Region" value={region} onChange={e=>setRegion(e.target.value)} className="border p-2 mb-2 block w-full"/>
+      <select value={productId} onChange={e=>setProductId(parseInt(e.target.value))} className="border p-2 mb-2 block w-full">
+        <option value={1}>CP 80</option>
+        <option value={2}>CP 420</option>
+        <option value={3}>CP 560</option>
+      </select>
+      <button type="submit" className="bg-green-500 text-white px-4 py-2 rounded">ثبت سفارش</button>
+    </form>
+  )
+}
+
+// ===== Frontend: pages/admin/login.js =====
+import { useState } from 'react';
+export default function AdminLogin(){
+  const [username,setUsername]=useState('');
+  const [password,setPassword]=useState('');
+
+  const handleSubmit=async(e)=>{
+    e.preventDefault();
+    const res = await fetch('http://localhost:4000/api/admin/login',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({username,password})
+    });
+    const data = await res.json();
+    if(data.token) alert('ورود موفق!');
+    else alert(data.error);
+  }
+
+  return (
+    <form className="p-6" onSubmit={handleSubmit}>
+      <h2 className="text-xl font-bold mb-4">ورود Admin</h2>
+      <input placeholder="Username" value={username} onChange={e=>setUsername(e.target.value)} className="border p-2 mb-2 block w-full"/>
+      <input placeholder="Password" type="password" value={password} onChange={e=>setPassword(e.target.value)} className="border p-2 mb-2 block w-full"/>
+      <button type="submit" className="bg-blue-500 text-white px-4 py-2 rounded">ورود</button>
+    </form>
+  )
+}
+
+// ===== Database: schema.sql =====
+CREATE TABLE users (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  username VARCHAR(100) UNIQUE,
+  password_hash VARCHAR(255),
+  role ENUM('admin','customer') DEFAULT 'customer',
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE products (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  title VARCHAR(255),
+  price DECIMAL(12,2),
+  cp_amount INT,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE orders (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  user_id INT,
+  product_id INT,
+  uid VARCHAR(50),
+  region VARCHAR(50),
+  status ENUM('pending','paid','done','cancelled') DEFAULT 'pending',
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (user_id) REFERENCES users(id),
+  FOREIGN KEY (product_id) REFERENCES products(id)
+);
