@@ -1,0 +1,554 @@
+ <!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>پنل مدیریت</title>
+  <style>
+    :root{
+      --bg:#0b1020; --text:#e8ecff; --muted:#a9b2d6; --shadow: 0 20px 70px rgba(0,0,0,.45);
+      --accent:#7c5cff; --accent2:#2fe4ab; --r:18px;
+      --font: system-ui, -apple-system, Segoe UI, Roboto, "Vazirmatn", "Tahoma", sans-serif;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; font-family:var(--font); color:var(--text);
+      background: radial-gradient(1200px 800px at 20% 10%, #1a2a66 0%, transparent 60%),
+                  radial-gradient(900px 700px at 80% 20%, #3a1a66 0%, transparent 55%),
+                  var(--bg);
+    }
+    .bg{position:fixed; inset:0; background:
+      radial-gradient(500px 400px at 30% 70%, rgba(124,92,255,.18), transparent 60%),
+      radial-gradient(600px 500px at 70% 80%, rgba(47,228,171,.14), transparent 65%);
+      pointer-events:none;
+    }
+    .shell{min-height:100%; display:flex; align-items:center; justify-content:center; padding:22px;}
+    .card{
+      width:min(420px, 92vw);
+      background:linear-gradient(180deg, rgba(16,26,51,.9), rgba(16,26,51,.6));
+      border:1px solid rgba(124,92,255,.25); border-radius:var(--r); box-shadow:var(--shadow); overflow:hidden;
+    }
+    .card__header{padding:22px 22px 8px}
+    .card__header h1{margin:0 0 6px; font-size:22px}
+    .card__header p{margin:0; color:var(--muted); font-size:13px; line-height:1.6}
+    .form{padding:18px 22px 22px; display:grid; gap:14px}
+    .field{display:grid; gap:8px}
+    .field span{font-size:13px; color:var(--muted)}
+    .field input,.field select{
+      padding:12px; border-radius:14px;
+      border:1px solid rgba(169,178,214,.25);
+      background:rgba(10,16,33,.55); color:var(--text); outline:none;
+    }
+    .btn{
+      border:1px solid rgba(169,178,214,.18);
+      background:rgba(255,255,255,.06);
+      color:var(--text);
+      padding:11px 14px; border-radius:14px; cursor:pointer;
+    }
+    .btn--primary{
+      background: linear-gradient(90deg, rgba(124,92,255,.95), rgba(47,228,171,.75));
+      border-color:transparent; font-weight:700;
+    }
+    .btn--ghost{background:transparent}
+    .btn--soft{background:rgba(124,92,255,.12); border-color:rgba(124,92,255,.25)}
+    .hint{
+      display:flex; justify-content:space-between; gap:10px;
+      padding:10px 12px; border-radius:14px;
+      background:rgba(47,228,171,.08); border:1px solid rgba(47,228,171,.18);
+      color:var(--muted); font-size:12px;
+    }
+    .error{color:#ffd6de; background:rgba(255,77,109,.12); border:1px solid rgba(255,77,109,.25); padding:10px 12px; border-radius:14px}
+
+    /* Dashboard */
+    #view-dashboard.shell{align-items:stretch; justify-content:center}
+    #view-dashboard{
+      display:grid; grid-template-columns: 270px minmax(0, 980px);
+      gap:16px; width:min(1250px, 96vw); padding:18px;
+    }
+    .sidebar{
+      background:rgba(16,26,51,.55); border:1px solid rgba(124,92,255,.18);
+      border-radius:var(--r); box-shadow:var(--shadow);
+      padding:14px; display:flex; flex-direction:column; gap:14px;
+    }
+    .brand{
+      display:flex; align-items:center; gap:10px;
+      padding:10px; border-radius:16px;
+      background:rgba(255,255,255,.05); border:1px solid rgba(169,178,214,.12);
+    }
+    .brand__dot{width:12px;height:12px;border-radius:50%; background: var(--accent2); box-shadow:0 0 18px rgba(47,228,171,.4)}
+    .brand__title{font-weight:800}
+    .brand__sub{font-size:12px;color:var(--muted)}
+    .nav{display:grid; gap:8px}
+    .nav__item{
+      text-align:right; padding:10px 12px; border-radius:14px;
+      border:1px solid rgba(169,178,214,.12); background:rgba(255,255,255,.04);
+      color:var(--text); cursor:pointer;
+    }
+    .nav__item.is-active{border-color: rgba(124,92,255,.45); background:rgba(124,92,255,.14)}
+    .content{
+      background:rgba(16,26,51,.45); border:1px solid rgba(124,92,255,.16);
+      border-radius:var(--r); box-shadow:var(--shadow); overflow:hidden;
+    }
+    .topbar{
+      display:flex; align-items:center; justify-content:space-between;
+      padding:14px 16px; border-bottom:1px solid rgba(169,178,214,.12);
+      background:rgba(10,16,33,.45);
+    }
+    .topbar h2{margin:0; font-size:18px}
+    .topbar__actions{display:flex; gap:8px; flex-wrap:wrap}
+    .grid{padding:16px}
+    .panel{background:rgba(10,16,33,.35); border:1px solid rgba(169,178,214,.10); border-radius:var(--r); overflow:hidden}
+    .panel__body{padding:14px 14px 16px}
+    .kpis{
+      display:grid; grid-template-columns: repeat(3, minmax(0,1fr));
+      gap:12px; padding:14px; border-bottom:1px solid rgba(169,178,214,.10);
+    }
+    .kpi{padding:12px; border-radius:16px; background:rgba(255,255,255,.04); border:1px solid rgba(169,178,214,.10)}
+    .kpi__label{color:var(--muted); font-size:12px}
+    .kpi__value{font-size:26px; font-weight:900; margin-top:6px}
+    .log{margin:0; padding:0 18px; list-style:disc; color:var(--muted); line-height:1.9}
+    .row{display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap}
+    .row__right{display:flex; gap:10px; align-items:center; flex-wrap:wrap}
+    .search{
+      padding:10px 12px; border-radius:14px;
+      border:1px solid rgba(169,178,214,.18);
+      background:rgba(10,16,33,.55); color:var(--text); outline:none;
+    }
+    .tableWrap{margin-top:12px; overflow:auto; border-radius:14px; border:1px solid rgba(169,178,214,.12)}
+    .table{width:100%; border-collapse:collapse; min-width:520px}
+    .table th,.table td{padding:12px 10px; border-bottom:1px solid rgba(169,178,214,.10); text-align:right}
+    .table th{color:var(--muted); font-weight:700; background:rgba(255,255,255,.03)}
+    .badge{padding:4px 10px; border-radius:999px; font-size:12px; border:1px solid rgba(169,178,214,.18)}
+    .badge--active{background:rgba(47,228,171,.10); border-color:rgba(47,228,171,.25)}
+    .badge--inactive{background:rgba(255,77,109,.10); border-color:rgba(255,77,109,.25)}
+    .actions{display:flex; gap:8px; flex-wrap:wrap}
+    .dialog{border:none; border-radius:18px; padding:0; width:min(460px, 92vw);
+      background:linear-gradient(180deg, rgba(16,26,51,.95), rgba(16,26,51,.75));
+      color:var(--text); box-shadow:var(--shadow);
+    }
+    .dialog::backdrop{background:rgba(0,0,0,.55)}
+    .dialog__form{padding:16px; display:grid; gap:12px}
+    .dialog__actions{display:flex; gap:10px; justify-content:flex-start; padding-top:6px}
+    .muted{color:var(--muted); font-size:12px; line-height:1.7}
+    @media (max-width: 900px){
+      #view-dashboard{grid-template-columns: 1fr}
+      .sidebar{flex-direction:row; align-items:center; justify-content:space-between}
+      .nav{grid-auto-flow:column; grid-template-columns:repeat(3, auto); gap:6px}
+    }
+  </style>
+</head>
+<body>
+  <div class="bg"></div>
+
+  <!-- Login -->
+  <main class="shell" id="view-login" aria-hidden="false">
+    <section class="card">
+      <header class="card__header">
+        <h1>پنل مدیریت</h1>
+        <p>نسخه دمو — نام کاربری و رمز پیش‌فرض پایین نوشته شده.</p>
+      </header>
+
+      <form id="loginForm" class="form">
+        <label class="field">
+          <span>نام کاربری</span>
+          <input id="username" autocomplete="username" placeholder="مثلاً admin" required />
+        </label>
+
+        <label class="field">
+          <span>رمز عبور</span>
+          <input id="password" type="password" autocomplete="current-password" placeholder="مثلاً 1234" required />
+        </label>
+
+        <button class="btn btn--primary" type="submit">ورود</button>
+
+        <div class="hint">
+          <div><b>پیش‌فرض:</b> admin</div>
+          <div><b>رمز:</b> 1234</div>
+        </div>
+
+        <p class="error" id="loginError" hidden>نام کاربری یا رمز اشتباهه.</p>
+      </form>
+    </section>
+  </main>
+
+  <!-- Dashboard -->
+  <main class="shell" id="view-dashboard" aria-hidden="true" hidden>
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand__dot"></div>
+        <div>
+          <div class="brand__title">Dashboard</div>
+          <div class="brand__sub" id="whoami">—</div>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <button class="nav__item is-active" data-tab="home">خانه</button>
+        <button class="nav__item" data-tab="users">کاربران</button>
+        <button class="nav__item" data-tab="settings">تنظیمات</button>
+      </nav>
+
+      <button class="btn btn--ghost" id="logoutBtn">خروج</button>
+    </aside>
+
+    <section class="content">
+      <header class="topbar">
+        <h2 id="pageTitle">خانه</h2>
+        <div class="topbar__actions">
+          <button class="btn btn--soft" id="seedBtn">ساخت داده نمونه</button>
+          <button class="btn btn--soft" id="clearBtn">پاک کردن داده</button>
+        </div>
+      </header>
+
+      <div class="grid">
+        <section class="panel" data-panel="home">
+          <div class="kpis">
+            <div class="kpi"><div class="kpi__label">کاربران</div><div class="kpi__value" id="kpiUsers">0</div></div>
+            <div class="kpi"><div class="kpi__label">فعال</div><div class="kpi__value" id="kpiActive">0</div></div>
+            <div class="kpi"><div class="kpi__label">غیرفعال</div><div class="kpi__value" id="kpiInactive">0</div></div>
+          </div>
+          <div class="panel__body">
+            <h3>رویدادهای اخیر</h3>
+            <ul class="log" id="activityLog"></ul>
+          </div>
+        </section>
+
+        <section class="panel" data-panel="users" hidden>
+          <div class="panel__body">
+            <div class="row">
+              <h3>مدیریت کاربران</h3>
+              <div class="row__right">
+                <input class="search" id="searchUser" placeholder="جستجو..." />
+                <button class="btn btn--primary" id="addUserBtn">+ کاربر</button>
+              </div>
+            </div>
+
+            <div class="tableWrap">
+              <table class="table" id="usersTable">
+                <thead>
+                  <tr><th>نام</th><th>نقش</th><th>وضعیت</th><th>عملیات</th></tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+
+            <dialog id="userDialog" class="dialog">
+              <form method="dialog" id="userForm" class="dialog__form">
+                <h4 id="dlgTitle">کاربر جدید</h4>
+
+                <label class="field"><span>نام</span><input id="uName" required /></label>
+                <label class="field">
+                  <span>نقش</span>
+                  <select id="uRole">
+                    <option value="user">user</option>
+                    <option value="moderator">moderator</option>
+                    <option value="admin">admin</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span>وضعیت</span>
+                  <select id="uStatus">
+                    <option value="active">active</option>
+                    <option value="inactive">inactive</option>
+                  </select>
+                </label>
+
+                <div class="dialog__actions">
+                  <button class="btn btn--ghost" value="cancel">انصراف</button>
+                  <button class="btn btn--primary" id="saveUserBtn" value="default">ذخیره</button>
+                </div>
+              </form>
+            </dialog>
+          </div>
+        </section>
+
+        <section class="panel" data-panel="settings" hidden>
+          <div class="panel__body">
+            <h3>تنظیمات</h3>
+            <div class="settings">
+              <label class="field"><span>نام پنل</span><input id="panelName" placeholder="مثلاً پنل (دمو)" /></label>
+              <label class="field">
+                <span>حالت</span>
+                <select id="themeSelect">
+                  <option value="auto">auto</option>
+                  <option value="dark">dark</option>
+                  <option value="light">light</option>
+                </select>
+              </label>
+              <button class="btn btn--primary" id="saveSettingsBtn">ذخیره تنظیمات</button>
+              <p class="muted">تنظیمات داخل مرورگر ذخیره می‌شه.</p>
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const LS = {
+      get(k, f){ try{ return JSON.parse(localStorage.getItem(k)) ?? f }catch{ return f } },
+      set(k, v){ localStorage.setItem(k, JSON.stringify(v)) }
+    };
+
+    const state = {
+      session: LS.get("session", null),
+      users: LS.get("users", []),
+      settings: LS.get("settings", { panelName: "پنل مدیریت (دمو)", theme: "auto" }),
+      activity: LS.get("activity", [])
+    };
+
+    const viewLogin = document.getElementById("view-login");
+    const viewDash  = document.getElementById("view-dashboard");
+    const loginForm  = document.getElementById("loginForm");
+    const loginError = document.getElementById("loginError");
+    const whoami     = document.getElementById("whoami");
+
+    const navItems = [...document.querySelectorAll(".nav__item")];
+    const panels   = [...document.querySelectorAll("[data-panel]")];
+    const pageTitle= document.getElementById("pageTitle");
+
+    const kpiUsers    = document.getElementById("kpiUsers");
+    const kpiActive   = document.getElementById("kpiActive");
+    const kpiInactive = document.getElementById("kpiInactive");
+    const activityLog = document.getElementById("activityLog");
+
+    const usersTableBody = document.querySelector("#usersTable tbody");
+    const searchUser = document.getElementById("searchUser");
+    const addUserBtn = document.getElementById("addUserBtn");
+    const userDialog = document.getElementById("userDialog");
+    const userForm   = document.getElementById("userForm");
+    const dlgTitle   = document.getElementById("dlgTitle");
+    const uName      = document.getElementById("uName");
+    const uRole      = document.getElementById("uRole");
+    const uStatus    = document.getElementById("uStatus");
+
+    const logoutBtn = document.getElementById("logoutBtn");
+    const seedBtn   = document.getElementById("seedBtn");
+    const clearBtn  = document.getElementById("clearBtn");
+
+    const panelName = document.getElementById("panelName");
+    const themeSelect = document.getElementById("themeSelect");
+    const saveSettingsBtn = document.getElementById("saveSettingsBtn");
+
+    let editingId = null;
+
+    function uid(){
+      if (globalThis.crypto?.randomUUID) return crypto.randomUUID();
+      return "id_" + Math.random().toString(16).slice(2) + Date.now().toString(16);
+    }
+
+    function nowFa(){ return new Date().toLocaleString("fa-IR"); }
+
+    function logActivity(text){
+      state.activity.unshift({ t: nowFa(), text });
+      state.activity = state.activity.slice(0, 12);
+      LS.set("activity", state.activity);
+      renderHome();
+    }
+
+    function saveUsers(){ LS.set("users", state.users); renderAll(); }
+
+    function applySettings(){
+      panelName.value = state.settings.panelName ?? "";
+      themeSelect.value = state.settings.theme ?? "auto";
+      document.documentElement.dataset.theme = state.settings.theme;
+    }
+
+    function setTab(tab){
+      navItems.forEach(b => b.classList.toggle("is-active", b.dataset.tab === tab));
+      panels.forEach(p => p.hidden = (p.dataset.panel !== tab));
+      pageTitle.textContent = tab === "home" ? "خانه" : tab === "users" ? "کاربران" : "تنظیمات";
+    }
+
+    function renderHome(){
+      const total = state.users.length;
+      const active = state.users.filter(u => u.status === "active").length;
+      const inactive = total - active;
+      kpiUsers.textContent = String(total);
+      kpiActive.textContent = String(active);
+      kpiInactive.textContent = String(inactive);
+
+      activityLog.innerHTML = "";
+      if (state.activity.length === 0){
+        const li = document.createElement("li");
+        li.textContent = "فعلاً رویدادی ثبت نشده.";
+        activityLog.appendChild(li);
+      } else {
+        state.activity.forEach(a => {
+          const li = document.createElement("li");
+          li.textContent = `${a.t} — ${a.text}`;
+          activityLog.appendChild(li);
+        });
+      }
+    }
+
+    function badge(status){
+      const cls = status === "active" ? "badge badge--active" : "badge badge--inactive";
+      return `<span class="${cls}">${status}</span>`;
+    }
+
+    function escapeHtml(s){
+      return String(s).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
+    }
+
+    function renderUsers(){
+      const q = (searchUser.value || "").trim().toLowerCase();
+      const filtered = state.users.filter(u =>
+        u.name.toLowerCase().includes(q) ||
+        u.role.toLowerCase().includes(q) ||
+        u.status.toLowerCase().includes(q)
+      );
+
+      usersTableBody.innerHTML = "";
+      if (filtered.length === 0){
+        const tr = document.createElement("tr");
+        tr.innerHTML = `<td colspan="4" style="color:var(--muted)">چیزی پیدا نشد.</td>`;
+        usersTableBody.appendChild(tr);
+        return;
+      }
+
+      filtered.forEach(u => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${escapeHtml(u.name)}</td>
+          <td>${escapeHtml(u.role)}</td>
+          <td>${badge(u.status)}</td>
+          <td>
+            <div class="actions">
+              <button class="btn btn--soft" data-act="edit" data-id="${u.id}">ویرایش</button>
+              <button class="btn btn--soft" data-act="toggle" data-id="${u.id}">${u.status === "active" ? "غیرفعال" : "فعال"}</button>
+              <button class="btn" data-act="delete" data-id="${u.id}" style="border-color:rgba(255,77,109,.35)">حذف</button>
+            </div>
+          </td>`;
+        usersTableBody.appendChild(tr);
+      });
+    }
+
+    function renderAll(){ renderHome(); renderUsers(); applySettings(); }
+
+    function showLogin(){
+      viewLogin.hidden = false; viewLogin.setAttribute("aria-hidden","false");
+      viewDash.hidden = true;  viewDash.setAttribute("aria-hidden","true");
+    }
+    function showDash(){
+      viewLogin.hidden = true; viewLogin.setAttribute("aria-hidden","true");
+      viewDash.hidden = false; viewDash.setAttribute("aria-hidden","false");
+      whoami.textContent = `کاربر: ${state.session?.username ?? "—"}`;
+    }
+
+    loginForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const u = document.getElementById("username").value.trim();
+      const p = document.getElementById("password").value;
+      if (u === "admin" && p === "1234"){
+        state.session = { username: u, at: Date.now() };
+        LS.set("session", state.session);
+        loginError.hidden = true;
+        showDash();
+        logActivity("ورود انجام شد");
+        renderAll();
+      } else loginError.hidden = false;
+    });
+
+    logoutBtn.addEventListener("click", () => {
+      state.session = null;
+      LS.set("session", null);
+      logActivity("خروج انجام شد");
+      showLogin();
+    });
+
+    navItems.forEach(btn => btn.addEventListener("click", () => setTab(btn.dataset.tab)));
+
+    searchUser.addEventListener("input", renderUsers);
+
+    usersTableBody.addEventListener("click", (e) => {
+      const btn = e.target.closest("button");
+      if (!btn) return;
+      const act = btn.dataset.act;
+      const id = btn.dataset.id;
+      const idx = state.users.findIndex(u => u.id === id);
+      if (idx === -1) return;
+
+      if (act === "edit"){
+        editingId = id;
+        const u = state.users[idx];
+        dlgTitle.textContent = "ویرایش کاربر";
+        uName.value = u.name; uRole.value = u.role; uStatus.value = u.status;
+        userDialog.showModal();
+      }
+      if (act === "toggle"){
+        state.users[idx].status = state.users[idx].status === "active" ? "inactive" : "active";
+        logActivity(`وضعیت کاربر "${state.users[idx].name}" تغییر کرد`);
+        saveUsers();
+      }
+      if (act === "delete"){
+        const name = state.users[idx].name;
+        state.users.splice(idx, 1);
+        logActivity(`کاربر "${name}" حذف شد`);
+        saveUsers();
+      }
+    });
+
+    addUserBtn.addEventListener("click", () => {
+      editingId = null;
+      dlgTitle.textContent = "کاربر جدید";
+      uName.value = ""; uRole.value = "user"; uStatus.value = "active";
+      userDialog.showModal();
+    });
+
+    userForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = uName.value.trim();
+      if (!name) return;
+      const role = uRole.value;
+      const status = uStatus.value;
+
+      if (editingId){
+        const u = state.users.find(x => x.id === editingId);
+        if (u){ u.name = name; u.role = role; u.status = status; logActivity(`کاربر "${name}" ویرایش شد`); }
+      } else {
+        state.users.unshift({ id: uid(), name, role, status });
+        logActivity(`کاربر "${name}" اضافه شد`);
+      }
+      saveUsers();
+      userDialog.close();
+    });
+
+    seedBtn.addEventListener("click", () => {
+      if (state.users.length > 0){ logActivity("داده نمونه اضافه نشد (کاربرها وجود دارند)"); return; }
+      state.users = [
+        { id: uid(), name: "Hosein", role: "admin", status: "active" },
+        { id: uid(), name: "Ali", role: "moderator", status: "active" },
+        { id: uid(), name: "Sara", role: "user", status: "inactive" }
+      ];
+      saveUsers(); logActivity("داده نمونه ساخته شد");
+    });
+
+    clearBtn.addEventListener("click", () => {
+      state.users = [];
+      state.activity = [];
+      LS.set("activity", state.activity);
+      LS.set("users", state.users);
+      renderAll();
+      logActivity("داده‌ها پاک شد");
+    });
+
+    saveSettingsBtn.addEventListener("click", () => {
+      state.settings.panelName = panelName.value.trim() || "پنل مدیریت (دمو)";
+      state.settings.theme = themeSelect.value;
+      LS.set("settings", state.settings);
+      logActivity("تنظیمات ذخیره شد");
+      applySettings();
+    });
+
+    (function init(){
+      applySettings();
+      setTab("home");
+      renderAll();
+      if (state.session?.username) showDash();
+      else showLogin();
+    })();
+  </script>
+</body>
+</html>
